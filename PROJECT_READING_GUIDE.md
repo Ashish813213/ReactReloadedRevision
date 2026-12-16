@@ -128,7 +128,7 @@ project/
 
 ## Applied to this repo
 
-Here is the reading order for the two projects, with numbers matching the table above.
+Here is the reading order for the three projects, with numbers matching the table above.
 
 ```text
 D:\Mr.Ashish\ReactReloaded\
@@ -136,7 +136,7 @@ D:\Mr.Ashish\ReactReloaded\
 ├── PROJECT_READING_GUIDE.md           ← this file
 ├── .gitignore                         ← what is intentionally NOT committed
 │
-├── vite-shop/                         ← PROJECT A: Vite + React + TS
+├── vite-shop/                         ← PROJECT A: Vite + React + TS (Context cart)
 │   ├── package.json                   ← 2
 │   ├── tsconfig.json                  ← 3
 │   ├── vite.config.ts                 ← 3
@@ -148,9 +148,30 @@ D:\Mr.Ashish\ReactReloaded\
 │       ├── data/products.ts           ← 7: the catalog (source of truth)
 │       ├── context/CartContext.tsx    ← 8: reducer + context + localStorage
 │       ├── components/
-│       │   ├── Header.tsx             ← 9: consumes count
-│       │   ├── ProductCard.tsx        ← 9: props + add()
+│       │   ├── Header.tsx             ← 9: useCart() → count
+│       │   ├── ProductCard.tsx        ← 9: useCart().add(id)
 │       │   └── CartDrawer.tsx         ← 9: checkout simulation
+│       ├── vite-env.d.ts              ← 3: CSS/asset type declarations
+│       └── styles.css                 ← 10
+│
+├── redux-shop/                        ← PROJECT C: same UI, Redux Toolkit cart
+│   ├── package.json                   ← 2 (@reduxjs/toolkit + react-redux)
+│   ├── tsconfig.json                  ← 3
+│   ├── vite.config.ts                 ← 3
+│   ├── index.html                     ← 4
+│   └── src/
+│       ├── main.tsx                   ← 4: createRoot + <Provider store>
+│       ├── App.tsx                    ← 5: same UI, no cart provider
+│       ├── types.ts                   ← 6 (copy of Vite version)
+│       ├── data/products.ts           ← 7 (copy of Vite version)
+│       ├── store/
+│       │   ├── cartSlice.ts           ← 8: createSlice + action creators
+│       │   ├── index.ts               ← 8: configureStore + inferred types
+│       │   ├── hooks.ts               ← 8: typed useAppSelector/useAppDispatch
+│       │   ├── selectors.ts           ← 8: createSelector → items/count/subtotal
+│       │   └── storage.ts             ← 8: localStorage via store.subscribe
+│       ├── components/                ← 9: dispatch(add(...)), useAppSelector(...)
+│       ├── vite-env.d.ts              ← 3
 │       └── styles.css                 ← 10
 │
 └── next-shop/                         ← PROJECT B: Next.js App Router + TS
@@ -179,13 +200,14 @@ D:\Mr.Ashish\ReactReloaded\
         └── (no store — Context is in components/)
 ```
 
-**First five files to open in this repo:**
+**First six files to open in this repo:**
 
 1. `README.md` — understand the purpose and the comparison table.
 2. `vite-shop/package.json` — see the minimal stack (React + Vite + TS).
 3. `vite-shop/src/main.tsx` — see the browser entry point.
 4. `next-shop/app/layout.tsx` — see the Next shell and automatic hydration.
 5. `vite-shop/src/context/CartContext.tsx` and `next-shop/components/CartProvider.tsx` side by side — see that the logic is the same and only the boundary differs.
+6. `redux-shop/src/store/cartSlice.ts` + `selectors.ts` — see the same cart expressed as a Redux slice with generated actions and memoized derived state.
 
 ---
 
@@ -202,7 +224,8 @@ App purpose:        a mini shop used to compare Vite React with Next.js
 Run command:        npm run dev
 Ports:              5173 (Vite), 3000 (Next)
 Stack:              React 19, TypeScript, Vite 6 / Next 16
-Big folders:        vite-shop/ (client), next-shop/ (server-first)
+Big folders:        vite-shop/ (Context, client), redux-shop/ (Redux Toolkit, client),
+                    next-shop/ (server-first App Router)
 Missing from git:   node_modules, .next, dist (see .gitignore)
 ```
 
@@ -310,15 +333,19 @@ Boundaries:   'use client' → CartProvider, Header, AddToCartButton, CartView, 
 Pick the most important user action — here, **"Add to cart"** — and trace it:
 
 ```text
-1. UI event        ProductCard → button onClick
-2. Callback        useCart().add(id)
-3. State action    dispatch({ type: 'add', id })
-4. Pure reducer    reducer(state, action) → new lines array
-5. Derived data    useMemo → items, count, subtotal
-6. Propagation     Context value changes → Header + CartView re-render
-7. Side effect     useEffect → localStorage.setItem
-8. DOM patch       React diffs and updates changed text nodes
+Vite (Context)                       Redux shop
+1. button onClick                    button onClick
+2. useCart().add(id)                 dispatch(add(id))
+3. hand-written dispatch             generated action creator
+4. hand-written reducer              createSlice reducer + Immer
+5. useMemo in provider               createSelector selectors
+6. Context value change              store notifies useAppSelector subscribers
+7. useEffect → localStorage          store.subscribe → localStorage
+8. React patches the DOM             React patches the DOM
 ```
+
+In Next the first steps are the same as Vite, but the Provider must be a
+`'use client'` component and `ProductCard` stays on the server.
 
 **Do this for three flows:**
 

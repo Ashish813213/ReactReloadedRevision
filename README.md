@@ -1,13 +1,14 @@
 # ReactReloadedRevision
 
-A study repository containing **the same mini e-commerce app built twice**, so you can compare plain React with Next.js in real, working code.
+A study repository containing **the same mini e-commerce app built three times**, so you can compare plain React, Next.js and Redux Toolkit in real, working code.
 
 | Folder | Stack | Run |
 |---|---|---|
-| [`vite-shop/`](vite-shop) | Vite + React 19 + TypeScript | `cd vite-shop && npm install && npm run dev` |
+| [`vite-shop/`](vite-shop) | Vite + React 19 + TypeScript (cart in Context) | `cd vite-shop && npm install && npm run dev` |
 | [`next-shop/`](next-shop) | Next.js 16 (App Router) + TypeScript | `cd next-shop && npm install && npm run dev` |
+| [`redux-shop/`](redux-shop) | Vite + React 19 + TypeScript (cart in Redux Toolkit) | `cd redux-shop && npm install && npm run dev` |
 
-Both apps have product listing, filtering/search, product details, a persistent cart, quantity controls and checkout. Vite runs on `http://localhost:5173`, Next on `http://localhost:3000`.
+All three apps have product listing, filtering/search, product details, a persistent cart, quantity controls and checkout. Vite runs on `http://localhost:5173`, Next on `http://localhost:3000` (Vite will use the next free port if both are running).
 
 ---
 
@@ -16,7 +17,7 @@ Both apps have product listing, filtering/search, product details, a persistent 
 - [Part 0 — Start here](#part-0--start-here)
   - [What to read, in what order](#what-to-read-in-what-order)
   - [The five mental models](#the-five-mental-models)
-  - [How the two shops differ](#how-the-two-shops-differ)
+  - [How the three shops differ](#how-the-three-shops-differ)
 - [Part 1 — Interview questions & answers](#part-1--interview-questions--answers)
   - [1. Core React](#1-core-react)
   - [2. State, rendering & effects](#2-state-rendering--effects)
@@ -30,6 +31,7 @@ Both apps have product listing, filtering/search, product details, a persistent 
   - [Walkthrough 2: why your cart total goes stale](#walkthrough-2-why-your-cart-total-goes-stale)
   - [Walkthrough 3: moving a component to the server](#walkthrough-3-moving-a-component-to-the-server)
   - [Walkthrough 4: debugging a hydration mismatch](#walkthrough-4-debugging-a-hydration-mismatch)
+  - [Walkthrough 5: Context cart vs Redux cart](#walkthrough-5-context-cart-vs-redux-cart)
 - [Part 3 — Cheat sheets](#part-3--cheat-sheets)
   - [When to use what](#when-to-use-what)
   - [Bug checklist](#bug-checklist)
@@ -42,13 +44,13 @@ Both apps have product listing, filtering/search, product details, a persistent 
 
 ## What to read, in what order
 
-Do not read both projects top to bottom. Compare **one feature at a time**:
+Do not read the projects top to bottom. Compare **one feature at a time**:
 
-1. Open `vite-shop/src/main.tsx` and `next-shop/app/layout.tsx`. Ask: *who starts the app?*
-2. Open `vite-shop/src/App.tsx` and `next-shop/app/page.tsx`. Ask: *where does the filter state live?*
-3. Open `vite-shop/src/context/CartContext.tsx` and `next-shop/components/CartProvider.tsx`. Notice the code is nearly identical — the Next version only adds `'use client'` and a provider wrapper.
-4. Open `vite-shop/src/components/ProductCard.tsx` and `next-shop/components/ProductCard.tsx`. Notice the Next card is a Server Component and only the small `AddToCartButton` is client.
-5. Open `next-shop/app/api/checkout/route.ts` and compare it with the simulated checkout inside `vite-shop/src/components/CartDrawer.tsx`.
+1. Open `vite-shop/src/main.tsx`, `next-shop/app/layout.tsx` and `redux-shop/src/main.tsx`. Ask: *who starts the app, and what wraps everything?*
+2. Open `vite-shop/src/App.tsx` and `next-shop/app/page.tsx`. Ask: *where does the filter state live?* (`redux-shop/src/App.tsx` is the same pattern as Vite.)
+3. Open `vite-shop/src/context/CartContext.tsx`, `next-shop/components/CartProvider.tsx` and `redux-shop/src/store/cartSlice.ts`. This is the key comparison: **Context with a reducer** vs **Redux Toolkit with a slice**.
+4. Open `vite-shop/src/components/ProductCard.tsx`, `next-shop/components/ProductCard.tsx` and `redux-shop/src/components/ProductCard.tsx`. Notice `useCart().add(id)` vs `dispatch(add(id))`, and that only the Next card is a Server Component.
+5. Open `next-shop/app/api/checkout/route.ts` and compare it with the simulated checkout inside both Vite drawers.
 
 That is the whole repo in five comparisons.
 
@@ -148,18 +150,23 @@ export default async function Products() {
 
 ---
 
-## How the two shops differ
+## How the three shops differ
 
-| Feature | Vite shop | Next shop | Why it differs |
+| Feature | Vite shop | Next shop | Redux shop |
 |---|---|---|---|
-| Entry point | `src/main.tsx` → `createRoot` | `app/layout.tsx`, hydration automatic | Next owns the server + browser handoff |
-| Catalog | `src/data/products.ts` (sync import) | `lib/products.ts` (`async` getters) | Server Components can await data |
-| Filtering | `useState` in `App.tsx` | URL `?category=` + `await searchParams` | URL state is shareable and works without JS |
-| Product detail | modal in `App.tsx` | `app/products/[id]/page.tsx` | File-system routing gives a real URL |
-| Cart state | `CartContext.tsx` | `CartProvider.tsx` + `'use client'` | Hooks/context run only in the browser |
-| Product card | all client | server card + client button | Keep JS bundle small |
-| Checkout | simulated with `setTimeout` | real `POST /api/checkout` | Route Handlers are real HTTP endpoints |
-| Metadata | `<title>` in `index.html` | `export const metadata` | Next has a Metadata API |
+| Entry point | `src/main.tsx` → `createRoot` | `app/layout.tsx`, hydration automatic | `src/main.tsx` → `createRoot` + `<Provider>` |
+| Catalog | `src/data/products.ts` (sync) | `lib/products.ts` (`async`) | `src/data/products.ts` (sync) |
+| Filtering | `useState` in `App.tsx` | URL `?category=` + `await searchParams` | `useState` in `App.tsx` |
+| Product detail | modal | `app/products/[id]/page.tsx` | modal |
+| Cart state | Context + `useReducer` | Context + `'use client'` | Redux Toolkit slice + store |
+| State consumers | `useCart()` | `useCart()` | `useAppSelector()` / `useAppDispatch()` |
+| Derived values | `useMemo` in provider | `useMemo` in provider | memoized `createSelector` selectors |
+| Persistence | `useEffect` → localStorage | `useEffect` → localStorage | `store.subscribe` → localStorage |
+| Product card | all client | server card + client button | all client |
+| Checkout | simulated with `setTimeout` | real `POST /api/checkout` | simulated with `setTimeout` |
+| Metadata | `<title>` in `index.html` | `export const metadata` | `<title>` in `index.html` |
+
+**Context vs Redux, in one line:** Context + `useReducer` is a local state machine shared through a provider; Redux is a single external store with dispatch, typed hooks, devtools and memoized selectors. Both are valid — the Redux version makes state transitions explicit and observable, at the cost of more files.
 
 ---
 
@@ -779,7 +786,9 @@ const slice = createSlice({
 
 Without Immer you would write `return { ...state, items: [...state.items, ...] }`. Same result, more noise.
 
-**Senior note.** Reducers must still be pure: no fetch, no `Date.now()`, no side effects. The mutation is only syntactic sugar.
+**In this repo.** `redux-shop/src/store/cartSlice.ts` is exactly this pattern: `add`, `increase`, `decrease`, `remove`, `clear`, plus a `hydrate` action. Compare it with the hand-written reducer inside `vite-shop/src/context/CartContext.tsx` — same transitions, but RTK generates the action creators for you.
+
+**Senior note.** Reducers must still be pure: no fetch, no `Date.now()`, no side effects. The mutation is only syntactic sugar (Immer).
 
 ---
 
@@ -1369,6 +1378,8 @@ incrementBy: (state, action: PayloadAction<number>) => {
 }
 ```
 
+**In this repo.** `redux-shop/src/store/{index,hooks,selectors}.ts` put all of this together: inferred `RootState`/`AppDispatch`, typed hooks, and memoized selectors for `items`, `count` and `subtotal`.
+
 ---
 
 ## 7. Senior-level judgement
@@ -1601,6 +1612,74 @@ A tree hydrated but some attributes of the server rendered HTML didn't match...
 
 ---
 
+## Walkthrough 5: Context cart vs Redux cart
+
+Both Vite apps have identical UI. Only the state layer differs. Open the three files side by side.
+
+**Vite shop — Context + `useReducer`:**
+
+```tsx
+// context/CartContext.tsx
+function reducer(state, action) { /* hand-written switch */ }
+const CartContext = createContext<CartValue | null>(null)
+
+const value = useMemo(() => ({
+  items, count, subtotal,
+  add: (id) => dispatch({ type: 'add', id }),
+}), [state.lines])
+
+// consumer
+const { add } = useCart()
+add(product.id)
+```
+
+**Redux shop — slice + typed hooks:**
+
+```ts
+// store/cartSlice.ts
+const cartSlice = createSlice({
+  name: 'cart',
+  initialState: { lines: [] },
+  reducers: {
+    add: (state, action: PayloadAction<string>) => {
+      const line = state.lines.find(i => i.productId === action.payload)
+      if (line) line.quantity += 1
+      else state.lines.push({ productId: action.payload, quantity: 1 })
+    },
+  },
+})
+
+// consumer
+const dispatch = useAppDispatch()
+dispatch(add(product.id))
+```
+
+**The flow in Redux shop:**
+
+```text
+1. Button click → dispatch(add(id))
+2. Store calls cartSlice.reducer → new immutable state (via Immer)
+3. store.subscribe → saveLines() writes localStorage
+4. useAppSelector(selectItems/selectCount/selectSubtotal) see new state
+5. createSelector recomputes only the derived values whose inputs changed
+6. Header, ProductCard, CartDrawer re-render with new values
+```
+
+**What to notice:**
+
+| | Context version | Redux version |
+|---|---|---|
+| Action creators | hand-written objects | generated by `createSlice` |
+| Derived data | `useMemo` inside provider | memoized selectors in a separate file |
+| Reading state | one `useCart()` returns everything | several focused `useAppSelector()` calls |
+| Persistence | effect inside the provider | `store.subscribe` outside React |
+| DevTools | none | Redux DevTools for free |
+| Files | 1 state file | 5 small state files |
+
+**When I would pick which:** Context is excellent for a small, contained feature with one consumer group (this shop). Redux earns its keep when many independent components need slices of the same state, when you want time-travel debugging and an audit trail, or when the state logic grows beyond one reducer. Note that a component using `useAppSelector(selectCount)` re-renders only when that selected value changes — a Context consumer re-renders whenever the whole provider value changes.
+
+---
+
 # Part 3 — Cheat sheets
 
 ## When to use what
@@ -1645,7 +1724,7 @@ A tree hydrated but some attributes of the server rendered HTML didn't match...
 
 ## Practice exercises
 
-Do these in `vite-shop` first, then repeat the feature in `next-shop`.
+Do these in `vite-shop` first, then repeat the feature in `next-shop`, and finally compare the state layer with `redux-shop`.
 
 1. **Add a "sort by price" control.** In Vite use `useState`; in Next use a `?sort=price` query param. Notice which one is shareable.
 2. **Store the filter in `localStorage`.** Use a lazy `useState` initializer. What happens on the server in Next? (Answer: `localStorage` does not exist there — this belongs in a client component.)
@@ -1653,6 +1732,8 @@ Do these in `vite-shop` first, then repeat the feature in `next-shop`.
 4. **Create a stale closure.** Add `useEffect(() => { const id = setInterval(() => console.log(count), 1000); return () => clearInterval(id) }, [])` and watch it log `0` forever. Fix it two ways (Q16).
 5. **Move a component to the server.** In `next-shop`, change `ProductCard` to fetch nothing and remove any hook from it, leaving only `AddToCartButton` as client. Run `npm run build` and check the First Load JS number drops.
 6. **Force a hydration error.** Put `{Math.random()}` in a Next page and read the diff. Then move the random value into `useEffect` and watch the warning disappear.
+7. **Compare Context with Redux.** Add the same `sort by price` filter to `redux-shop`, dispatching a `setSort` action. Notice that the filter is global UI state — a good use of Redux — while a single modal's open/closed flag is not.
+8. **See Immer in action.** In `redux-shop/src/store/cartSlice.ts`, add `console.log(state)` inside `add()`. You will see a draft object that looks mutable but produces an immutable next state.
 
 ---
 
