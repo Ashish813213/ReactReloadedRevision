@@ -80,7 +80,6 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               <button className="button button--wide" disabled={status === 'sending'}>
                 {status === 'sending' ? 'Processing…' : `Checkout · $${subtotal.toFixed(2)}`}
               </button>
-              <p className="muted">Demo only — no payment is taken.</p>
             </form>
           </>
         )}
