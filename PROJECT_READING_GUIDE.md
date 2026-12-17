@@ -30,7 +30,7 @@ A repeatable **5-pass flow** for understanding an unfamiliar project. It works f
 ```text
 PASS 0  ORIENT          README, package.json, folder names
              ↓          "What is this app and how do I run it?"
-PASS 1  ENTRY POINT     main.tsx / layout.tsx / index.js
+PASS 1  ENTRY POINT     main.jsx / layout.jsx / index.js
              ↓          "Who starts the app? What wraps everything?"
 PASS 2  STRUCTURE       folder tree + routing files + types
              ↓          "Where does each responsibility live?"
@@ -54,15 +54,15 @@ Open files in this order. Each one answers a specific question.
 |---|---|---|---|---|
 | 1 | README | `README.md` | What is this and how do I run it? | Purpose, commands, ports, main folders |
 | 2 | Manifest | `package.json` | What is the stack? | `scripts`, dependencies, versions, `"type": "module"` |
-| 3 | Config | `tsconfig.json`, `vite.config.ts`, `next.config.ts`, `.env.example` | How is it built? | Path aliases (`@/*`), strictness, JSX mode, env vars |
-| 4 | Entry point | `src/main.tsx`, `app/layout.tsx`, `index.js` | Who boots the app? | `createRoot` vs hydration, global providers, global CSS |
-| 5 | Routing map | `app/**/page.tsx`, `routes/`, `router.tsx` | What are the screens? | Route tree, layouts, dynamic segments, loading/error files |
-| 6 | Domain types | `types.ts`, `models/`, `schema.ts` | What is the vocabulary? | Core entities and their fields; unions / discriminated types |
+| 3 | Config | `jsconfig.json`, `vite.config.js`, `next.config.mjs`, `.env.example` | How is it built? | Path aliases (`@/*`), env vars, bundler plugins |
+| 4 | Entry point | `src/main.jsx`, `app/layout.jsx`, `index.js` | Who boots the app? | `createRoot` vs hydration, global providers, global CSS |
+| 5 | Routing map | `app/**/page.jsx`, `routes/`, `router.jsx` | What are the screens? | Route tree, layouts, dynamic segments, loading/error files |
+| 6 | Domain types | `data/products.js`, `models/`, `schema.js` | What is the vocabulary? | Core entities and their fields; unions / discriminated types |
 | 7 | Data layer | `data/`, `lib/`, `api/`, `services/` | Where does data come from? | Sync vs async, fetch location, cache/revalidation |
 | 8 | State owners | `context/`, `store/`, `hooks/` | Who owns changing data? | Reducer actions, providers, derived values |
 | 9 | Feature components | `components/`, `features/` | How is UI composed? | Props contracts, hooks used, events, keys, memo |
 | 10 | Styles | `globals.css`, `*.module.css` | How is it styled? | Tokens, layout system, breakpoints, CSS-in-JS |
-| 11 | Tests | `*.test.tsx`, `__tests__/` | What behaviour matters? | What is covered, what is mocked, naming |
+| 11 | Tests | `*.test.jsx`, `__tests__/` | What behaviour matters? | What is covered, what is mocked, naming |
 | 12 | CI / deploy | `.github/workflows/`, `Dockerfile` | How does it ship? | Build command, env, deploy target |
 
 **If you only have 15 minutes, do rows 1–6.**
@@ -75,49 +75,49 @@ Open files in this order. Each one answers a specific question.
 project/
 ├── README.md                  ← 1. purpose + run commands
 ├── package.json               ← 2. scripts & dependencies = the stack
-├── tsconfig.json              ← 3. paths, strict, jsx mode
+├── jsconfig.json              ← 3. paths, strict, jsx mode
 ├── .env.example               ← 3. required environment variables
-├── vite.config.ts             ← 3. bundler / aliases
+├── vite.config.js             ← 3. bundler / aliases
 │
 ├── src/                       ← CLIENT-SIDE (Vite) app
-│   ├── main.tsx               ← 4. ENTRY: createRoot, providers, global CSS
-│   ├── App.tsx                ← 5. top-level composition / routing
-│   ├── types.ts               ← 6. domain vocabulary
+│   ├── main.jsx               ← 4. ENTRY: createRoot, providers, global CSS
+│   ├── App.jsx                ← 5. top-level composition / routing
+│   ├── data/products.js       ← 6. domain vocabulary (entity shapes)
 │   ├── data/                  ← 7. static data or API adapters
 │   ├── context/               ← 8. shared state (Provider + reducer)
 │   ├── hooks/                 ← 8. reusable stateful logic
 │   ├── components/            ← 9. presentational + composite UI
-│   │   ├── Header.tsx
-│   │   ├── ProductCard.tsx
-│   │   └── CartDrawer.tsx
+│   │   ├── Header.jsx
+│   │   ├── ProductCard.jsx
+│   │   └── CartDrawer.jsx
 │   ├── features/              ← 9. feature-first alternative to components/
 │   │   └── cart/
 │   │       ├── components/
 │   │       ├── hooks/
-│   │       └── types.ts
+│   │       └── model.js      ← 6. feature-local shape / constants
 │   └── styles.css             ← 10. design tokens & layout
 │
 ├── app/                       ← NEXT.JS App Router (server-first)
-│   ├── layout.tsx             ← 4. ENTRY shell: html/body, providers, nav, metadata
-│   ├── page.tsx               ← 5. route /
-│   ├── loading.tsx            ← 5. Suspense fallback for this segment
-│   ├── error.tsx              ← 5. error boundary (must be client)
+│   ├── layout.jsx             ← 4. ENTRY shell: html/body, providers, nav, metadata
+│   ├── page.jsx               ← 5. route /
+│   ├── loading.jsx            ← 5. Suspense fallback for this segment
+│   ├── error.jsx              ← 5. error boundary (must be client)
 │   ├── globals.css            ← 10. global styles
 │   ├── products/
-│   │   └── [id]/page.tsx      ← 5. dynamic route, generateStaticParams
-│   ├── cart/page.tsx          ← 5. route /cart
+│   │   └── [id]/page.jsx      ← 5. dynamic route, generateStaticParams
+│   ├── cart/page.jsx          ← 5. route /cart
 │   └── api/
-│       ├── products/route.ts  ← 7. GET endpoint
-│       └── checkout/route.ts  ← 7. POST endpoint
+│       ├── products/route.js  ← 7. GET endpoint
+│       └── checkout/route.js  ← 7. POST endpoint
 │
 ├── components/                ← shared components (server or client)
-│   ├── CartProvider.tsx       ← 8. 'use client' state owner
-│   ├── Header.tsx             ← 9. client: uses hooks
-│   ├── ProductCard.tsx        ← 9. server: no 'use client'
-│   └── AddToCartButton.tsx    ← 9. small client island
+│   ├── CartProvider.jsx       ← 8. 'use client' state owner
+│   ├── Header.jsx             ← 9. client: uses hooks
+│   ├── ProductCard.jsx        ← 9. server: no 'use client'
+│   └── AddToCartButton.jsx    ← 9. small client island
 │
 ├── lib/                       ← 6–7. types + data access + shared utils
-│   └── products.ts
+│   └── products.js
 │
 └── tests/                     ← 11. behaviour contracts
 ```
@@ -136,78 +136,76 @@ D:\Mr.Ashish\ReactReloaded\
 ├── PROJECT_READING_GUIDE.md           ← this file
 ├── .gitignore                         ← what is intentionally NOT committed
 │
-├── vite-shop/                         ← PROJECT A: Vite + React + TS (Context cart)
+├── vite-shop/                         ← PROJECT A: Vite + React + JSX (Context cart)
 │   ├── package.json                   ← 2
-│   ├── tsconfig.json                  ← 3
-│   ├── vite.config.ts                 ← 3
+│   ├── jsconfig.json                  ← 3
+│   ├── vite.config.js                 ← 3
 │   ├── index.html                     ← 4/#root, <title>
 │   └── src/
-│       ├── main.tsx                   ← 4: createRoot + StrictMode
-│       ├── App.tsx                    ← 5: composition, filter state, modal state
-│       ├── types.ts                   ← 6: Product, CartLine, Category
-│       ├── data/products.ts           ← 7: the catalog (source of truth)
-│       ├── context/CartContext.tsx    ← 8: reducer + context + localStorage
+│       ├── main.jsx                   ← 4: createRoot + StrictMode
+│       ├── App.jsx                    ← 5: composition, filter state, modal state
+│       ├── data/products.js                   ← 6: Product, CartLine, Category
+│       ├── data/products.js           ← 7: the catalog (source of truth)
+│       ├── context/CartContext.jsx    ← 8: reducer + context + localStorage
 │       ├── components/
-│       │   ├── Header.tsx             ← 9: useCart() → count
-│       │   ├── ProductCard.tsx        ← 9: useCart().add(id)
-│       │   └── CartDrawer.tsx         ← 9: checkout simulation
-│       ├── vite-env.d.ts              ← 3: CSS/asset type declarations
+│       │   ├── Header.jsx             ← 9: useCart() → count
+│       │   ├── ProductCard.jsx        ← 9: useCart().add(id)
+│       │   └── CartDrawer.jsx         ← 9: checkout simulation
 │       └── styles.css                 ← 10
 │
 ├── redux-shop/                        ← PROJECT C: same UI, Redux Toolkit cart
 │   ├── package.json                   ← 2 (@reduxjs/toolkit + react-redux)
-│   ├── tsconfig.json                  ← 3
-│   ├── vite.config.ts                 ← 3
+│   ├── jsconfig.json                  ← 3
+│   ├── vite.config.js                 ← 3
 │   ├── index.html                     ← 4
 │   └── src/
-│       ├── main.tsx                   ← 4: createRoot + <Provider store>
-│       ├── App.tsx                    ← 5: same UI, no cart provider
-│       ├── types.ts                   ← 6 (copy of Vite version)
-│       ├── data/products.ts           ← 7 (copy of Vite version)
+│       ├── main.jsx                   ← 4: createRoot + <Provider store>
+│       ├── App.jsx                    ← 5: same UI, no cart provider
+│       ├── data/products.js                   ← 6 (copy of Vite version)
+│       ├── data/products.js           ← 7 (copy of Vite version)
 │       ├── store/
-│       │   ├── cartSlice.ts           ← 8: createSlice + action creators
-│       │   ├── index.ts               ← 8: configureStore + inferred types
-│       │   ├── hooks.ts               ← 8: typed useAppSelector/useAppDispatch
-│       │   ├── selectors.ts           ← 8: createSelector → items/count/subtotal
-│       │   └── storage.ts             ← 8: localStorage via store.subscribe
+│       │   ├── cartSlice.js           ← 8: createSlice + action creators
+│       │   ├── index.js               ← 8: configureStore + inferred types
+│       │   ├── hooks.js               ← 8: typed useAppSelector/useAppDispatch
+│       │   ├── selectors.js           ← 8: createSelector → items/count/subtotal
+│       │   └── storage.js             ← 8: localStorage via store.subscribe
 │       ├── components/                ← 9: dispatch(add(...)), useAppSelector(...)
-│       ├── vite-env.d.ts              ← 3
 │       └── styles.css                 ← 10
 │
-└── next-shop/                         ← PROJECT B: Next.js App Router + TS
+└── next-shop/                         ← PROJECT B: Next.js App Router + JSX
     ├── package.json                   ← 2
-    ├── tsconfig.json                  ← 3 (note the @/* alias)
-    ├── next.config.ts                 ← 3
+    ├── jsconfig.json                  ← 3 (note the @/* alias)
+    ├── next.config.mjs                 ← 3
     ├── app/
-    │   ├── layout.tsx                 ← 4: providers, Header, metadata, html attrs
-    │   ├── page.tsx                   ← 5: await searchParams → products
-    │   ├── loading.tsx                ← 5: streaming fallback
-    │   ├── error.tsx                  ← 5: client error boundary
+    │   ├── layout.jsx                 ← 4: providers, Header, metadata, html attrs
+    │   ├── page.jsx                   ← 5: await searchParams → products
+    │   ├── loading.jsx                ← 5: streaming fallback
+    │   ├── error.jsx                  ← 5: client error boundary
     │   ├── globals.css                ← 10
-    │   ├── products/[id]/page.tsx     ← 5: dynamic route + generateStaticParams
-    │   ├── cart/page.tsx              ← 5: server page wrapping client view
+    │   ├── products/[id]/page.jsx     ← 5: dynamic route + generateStaticParams
+    │   ├── cart/page.jsx              ← 5: server page wrapping client view
     │   └── api/
-    │       ├── products/route.ts      ← 7: GET /api/products
-    │       └── checkout/route.ts      ← 7: POST /api/checkout
+    │       ├── products/route.js      ← 7: GET /api/products
+    │       └── checkout/route.js      ← 7: POST /api/checkout
     ├── components/
-    │   ├── CartProvider.tsx           ← 8: 'use client' + same cart reducer
-    │   ├── Header.tsx                 ← 9: client (usePathname + cart count)
-    │   ├── ProductCard.tsx            ← 9: SERVER component
-    │   ├── AddToCartButton.tsx        ← 9: client island
-    │   └── CartView.tsx               ← 9: client + real fetch to API
+    │   ├── CartProvider.jsx           ← 8: 'use client' + same cart reducer
+    │   ├── Header.jsx                 ← 9: client (usePathname + cart count)
+    │   ├── ProductCard.jsx            ← 9: SERVER component
+    │   ├── AddToCartButton.jsx        ← 9: client island
+    │   └── CartView.jsx               ← 9: client + real fetch to API
     └── lib/
-        ├── products.ts                ← 6 + 7: types, data, async getters
+        ├── products.js                ← 6 + 7: types, data, async getters
         └── (no store — Context is in components/)
 ```
 
 **First six files to open in this repo:**
 
 1. `README.md` — understand the purpose and the comparison table.
-2. `vite-shop/package.json` — see the minimal stack (React + Vite + TS).
-3. `vite-shop/src/main.tsx` — see the browser entry point.
-4. `next-shop/app/layout.tsx` — see the Next shell and automatic hydration.
-5. `vite-shop/src/context/CartContext.tsx` and `next-shop/components/CartProvider.tsx` side by side — see that the logic is the same and only the boundary differs.
-6. `redux-shop/src/store/cartSlice.ts` + `selectors.ts` — see the same cart expressed as a Redux slice with generated actions and memoized derived state.
+2. `vite-shop/package.json` — see the minimal stack (React + Vite + JSX).
+3. `vite-shop/src/main.jsx` — see the browser entry point.
+4. `next-shop/app/layout.jsx` — see the Next shell and automatic hydration.
+5. `vite-shop/src/context/CartContext.jsx` and `next-shop/components/CartProvider.jsx` side by side — see that the logic is the same and only the boundary differs.
+6. `redux-shop/src/store/cartSlice.js` + `selectors.js` — see the same cart expressed as a Redux slice with generated actions and memoized derived state.
 
 ---
 
@@ -223,7 +221,7 @@ D:\Mr.Ashish\ReactReloaded\
 App purpose:        a mini shop used to compare Vite React with Next.js
 Run command:        npm run dev
 Ports:              5173 (Vite), 3000 (Next)
-Stack:              React 19, TypeScript, Vite 6 / Next 16
+Stack:              React 19, JavaScript (JSX), Vite 6 / Next 16
 Big folders:        vite-shop/ (Context, client), redux-shop/ (Redux Toolkit, client),
                     next-shop/ (server-first App Router)
 Missing from git:   node_modules, .next, dist (see .gitignore)
@@ -232,7 +230,7 @@ Missing from git:   node_modules, .next, dist (see .gitignore)
 **Questions to answer:**
 
 - Is this a library, an app, or a monorepo?
-- Which files are generated vs hand-written? (`next-env.d.ts`, lockfiles, `AGENTS.md`)
+- Which files are generated vs hand-written? (`.next/`, lockfiles, `AGENTS.md`)
 - What commands exist in `scripts`? Which one do I actually run?
 
 ---
@@ -241,7 +239,7 @@ Missing from git:   node_modules, .next, dist (see .gitignore)
 
 **Goal:** understand how the app boots and what wraps every screen.
 
-**Look for:** `main.tsx`, `index.tsx`, `app/layout.tsx`, `_app.tsx`, `server.js`.
+**Look for:** `main.jsx`, `index.jsx`, `app/layout.jsx`, `_app.jsx`, `server.js`.
 
 **In Vite:**
 
@@ -268,7 +266,7 @@ Key points:
 
 Key points:
 - Next owns the HTML document;
-- `layout.tsx` wraps all routes and does not re-render on navigation;
+- `layout.jsx` wraps all routes and does not re-render on navigation;
 - providers must be Client Components if they use hooks;
 - metadata lives here.
 
@@ -283,7 +281,7 @@ Key points:
 **Do this:**
 
 1. List only directories and route files (ignore component internals).
-2. Mark every file that decides **routing** (`page.tsx`, router config).
+2. Mark every file that decides **routing** (`page.jsx`, router config).
 3. Mark every file that creates a **Provider** or store.
 4. Mark every file named `error`, `loading`, `layout`, `middleware`.
 5. Note where types and data live.
@@ -292,11 +290,11 @@ Key points:
 
 ```text
 Routes:       / , /cart , /products/[id] , /api/products , /api/checkout
-Layouts:      app/layout.tsx (shared shell)
+Layouts:      app/layout.jsx (shared shell)
 Providers:    CartProvider (client)
 State holders: CartContext (Vite), CartProvider (Next)
-Data:         lib/products.ts (server), src/data/products.ts (client)
-Boundaries:   'use client' → CartProvider, Header, AddToCartButton, CartView, error.tsx
+Data:         lib/products.js (server), src/data/products.js (client)
+Boundaries:   'use client' → CartProvider, Header, AddToCartButton, CartView, error.jsx
 ```
 
 **Key insight to look for:** the set of `'use client'` files *is* the architecture of a Next app. Everything else is server-rendered.
@@ -307,7 +305,7 @@ Boundaries:   'use client' → CartProvider, Header, AddToCartButton, CartView, 
 
 **Goal:** identify the source of truth and who changes it.
 
-**Open in order:** `types.ts` → data layer → context/store → one component that consumes them.
+**Open in order:** `data/products.js` → data layer → context/store → one component that consumes them.
 
 **For each piece of state, fill in:**
 
@@ -364,13 +362,13 @@ In Next the first steps are the same as Vite, but the Provider must be a
 **Checklist:**
 
 - [ ] Run `npm run build` — does it pass? Note bundle sizes and which routes are static/dynamic.
-- [ ] Read `tsconfig.json` — strictness, path aliases, JSX mode.
+- [ ] Read `jsconfig.json` — strictness, path aliases, JSX mode.
 - [ ] Read `.env.example` (if present) — required config.
 - [ ] Find tests — what behaviour is treated as a contract?
 - [ ] Search for `useEffect` — check dependencies and cleanup.
 - [ ] Search for `any`, `as`, `@ts-ignore` — how much type safety is real?
 - [ ] Search for `console.log` — debugging leftovers.
-- [ ] Look for `error.tsx`, `loading.tsx`, `try/catch` — how does it fail?
+- [ ] Look for `error.jsx`, `loading.jsx`, `try/catch` — how does it fail?
 - [ ] Check `suppressHydrationWarning` / `dangerouslySetInnerHTML` — deliberate escape hatches.
 - [ ] Run the app and click every button once.
 
@@ -447,7 +445,7 @@ cmd /c "tree /F /A | more"
 Get-ChildItem -Force | Select-Object Mode,Name
 
 # find all route / entry files
-Get-ChildItem -Recurse -File -Include page.tsx,layout.tsx,main.tsx,route.ts | Select-Object FullName
+Get-ChildItem -Recurse -File -Include page.jsx,layout.jsx,main.jsx,route.js | Select-Object FullName
 
 # search for a concept (e.g. where state is read)
 rg "useCart|useState|useEffect|dispatch" src app components
@@ -471,7 +469,7 @@ Useful questions to feed to `rg`:
 | `createContext\|Provider` | state owners |
 | `useEffect` | side effects and possible bugs |
 | `'use client'` | Next client boundary |
-| `fetch(\|route.ts\|'use server'` | data mutations |
+| `fetch(\|route.js\|'use server'` | data mutations |
 | `key={` | lists and possible index keys |
 | `export const metadata` | SEO |
 | `localStorage` | persistence |
@@ -504,9 +502,9 @@ If you have only ten minutes:
 
 1. `README.md` — 2 minutes.
 2. `package.json` — 1 minute (scripts + deps).
-3. Entry file — 2 minutes (`main.tsx` or `app/layout.tsx`).
+3. Entry file — 2 minutes (`main.jsx` or `app/layout.jsx`).
 4. Folder tree — 2 minutes (routes, providers, data, components).
-5. `types.ts` + the main state file — 2 minutes.
+5. `data/products.js` + the main state file — 2 minutes.
 6. One component that uses them — 1 minute.
 
 Then say out loud: **"When the user clicks X, these files run in this order: …"** If you can do that, you understand the project.

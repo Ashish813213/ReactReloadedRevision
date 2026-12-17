@@ -4,9 +4,9 @@ A study repository containing **the same mini e-commerce app built three times**
 
 | Folder | Stack | Run |
 |---|---|---|
-| [`vite-shop/`](vite-shop) | Vite + React 19 + TypeScript (cart in Context) | `cd vite-shop && npm install && npm run dev` |
-| [`next-shop/`](next-shop) | Next.js 16 (App Router) + TypeScript | `cd next-shop && npm install && npm run dev` |
-| [`redux-shop/`](redux-shop) | Vite + React 19 + TypeScript (cart in Redux Toolkit) | `cd redux-shop && npm install && npm run dev` |
+| [`vite-shop/`](vite-shop) | Vite + React + JSX (cart in Context) | `cd vite-shop && npm install && npm run dev` |
+| [`next-shop/`](next-shop) | Next.js 16 (App Router) + JSX | `cd next-shop && npm install && npm run dev` |
+| [`redux-shop/`](redux-shop) | Vite + React + JSX (cart in Redux Toolkit) | `cd redux-shop && npm install && npm run dev` |
 
 All three apps have product listing, filtering/search, product details, a persistent cart, quantity controls and checkout. Vite runs on `http://localhost:5173`, Next on `http://localhost:3000` (Vite will use the next free port if both are running).
 
@@ -46,11 +46,11 @@ All three apps have product listing, filtering/search, product details, a persis
 
 Do not read the projects top to bottom. Compare **one feature at a time**:
 
-1. Open `vite-shop/src/main.tsx`, `next-shop/app/layout.tsx` and `redux-shop/src/main.tsx`. Ask: *who starts the app, and what wraps everything?*
-2. Open `vite-shop/src/App.tsx` and `next-shop/app/page.tsx`. Ask: *where does the filter state live?* (`redux-shop/src/App.tsx` is the same pattern as Vite.)
-3. Open `vite-shop/src/context/CartContext.tsx`, `next-shop/components/CartProvider.tsx` and `redux-shop/src/store/cartSlice.ts`. This is the key comparison: **Context with a reducer** vs **Redux Toolkit with a slice**.
-4. Open `vite-shop/src/components/ProductCard.tsx`, `next-shop/components/ProductCard.tsx` and `redux-shop/src/components/ProductCard.tsx`. Notice `useCart().add(id)` vs `dispatch(add(id))`, and that only the Next card is a Server Component.
-5. Open `next-shop/app/api/checkout/route.ts` and compare it with the simulated checkout inside both Vite drawers.
+1. Open `vite-shop/src/main.jsx`, `next-shop/app/layout.jsx` and `redux-shop/src/main.jsx`. Ask: *who starts the app, and what wraps everything?*
+2. Open `vite-shop/src/App.jsx` and `next-shop/app/page.jsx`. Ask: *where does the filter state live?* (`redux-shop/src/App.jsx` is the same pattern as Vite.)
+3. Open `vite-shop/src/context/CartContext.jsx`, `next-shop/components/CartProvider.jsx` and `redux-shop/src/store/cartSlice.js`. This is the key comparison: **Context with a reducer** vs **Redux Toolkit with a slice**.
+4. Open `vite-shop/src/components/ProductCard.jsx`, `next-shop/components/ProductCard.jsx` and `redux-shop/src/components/ProductCard.jsx`. Notice `useCart().add(id)` vs `dispatch(add(id))`, and that only the Next card is a Server Component.
+5. Open `next-shop/app/api/checkout/route.js` and compare it with the simulated checkout inside both Vite drawers.
 
 That is the whole repo in five comparisons.
 
@@ -134,7 +134,7 @@ function Good({ items }: { items: string[] }) {
 A Next App Router component is a Server Component by default. It can be `async` and await data, but it cannot use state, effects, event handlers or browser APIs. `'use client'` opts a file into the browser world.
 
 ```tsx
-// app/products/page.tsx — Server Component
+// app/products/page.jsx — Server Component
 import AddToCartButton from '@/components/AddToCartButton'
 
 export default async function Products() {
@@ -154,10 +154,10 @@ export default async function Products() {
 
 | Feature | Vite shop | Next shop | Redux shop |
 |---|---|---|---|
-| Entry point | `src/main.tsx` → `createRoot` | `app/layout.tsx`, hydration automatic | `src/main.tsx` → `createRoot` + `<Provider>` |
-| Catalog | `src/data/products.ts` (sync) | `lib/products.ts` (`async`) | `src/data/products.ts` (sync) |
-| Filtering | `useState` in `App.tsx` | URL `?category=` + `await searchParams` | `useState` in `App.tsx` |
-| Product detail | modal | `app/products/[id]/page.tsx` | modal |
+| Entry point | `src/main.jsx` → `createRoot` | `app/layout.jsx`, hydration automatic | `src/main.jsx` → `createRoot` + `<Provider>` |
+| Catalog | `src/data/products.js` (sync) | `lib/products.js` (`async`) | `src/data/products.js` (sync) |
+| Filtering | `useState` in `App.jsx` | URL `?category=` + `await searchParams` | `useState` in `App.jsx` |
+| Product detail | modal | `app/products/[id]/page.jsx` | modal |
 | Cart state | Context + `useReducer` | Context + `'use client'` | Redux Toolkit slice + store |
 | State consumers | `useCart()` | `useCart()` | `useAppSelector()` / `useAppDispatch()` |
 | Derived values | `useMemo` in provider | `useMemo` in provider | memoized `createSelector` selectors |
@@ -442,7 +442,7 @@ function handleClick() {
 // next render: n = 2
 ```
 
-**In this repo.** Every increment uses the functional form: `setCount(c => c + 1)` in `vite-shop/src/App.tsx` and the reducer in `CartContext.tsx`.
+**In this repo.** Every increment uses the functional form: `setCount(c => c + 1)` in `vite-shop/src/App.jsx` and the reducer in `CartContext.jsx`.
 
 ---
 
@@ -590,7 +590,7 @@ const [state, dispatch] = useReducer(reducer, { items: [], loading: false, error
 
 The benefit is that all transitions live in one pure function you can unit-test without rendering anything.
 
-**In this repo.** `CartContext.tsx` uses a reducer for add/increase/decrease/remove/clear.
+**In this repo.** `CartContext.jsx` uses a reducer for add/increase/decrease/remove/clear.
 
 ---
 
@@ -753,7 +753,7 @@ const value = useMemo(() => ({ user, theme }), [user, theme])
 
 | Situation | Choice | Example in this repo |
 |---|---|---|
-| One component needs it | local `useState` | filter/search in `vite-shop/src/App.tsx` |
+| One component needs it | local `useState` | filter/search in `vite-shop/src/App.jsx` |
 | Two siblings need it | lift to common parent | `CartProvider` wraps both `Header` and cart view |
 | Many distant components, rarely changes | Context | theme/user pattern |
 | Complex, frequent, needs devtools/audit | Redux Toolkit | original tutorial version used slices; shop uses Context to stay small |
@@ -786,7 +786,7 @@ const slice = createSlice({
 
 Without Immer you would write `return { ...state, items: [...state.items, ...] }`. Same result, more noise.
 
-**In this repo.** `redux-shop/src/store/cartSlice.ts` is exactly this pattern: `add`, `increase`, `decrease`, `remove`, `clear`, plus a `hydrate` action. Compare it with the hand-written reducer inside `vite-shop/src/context/CartContext.tsx` — same transitions, but RTK generates the action creators for you.
+**In this repo.** `redux-shop/src/store/cartSlice.js` is exactly this pattern: `add`, `increase`, `decrease`, `remove`, `clear`, plus a `hydrate` action. Compare it with the hand-written reducer inside `vite-shop/src/context/CartContext.jsx` — same transitions, but RTK generates the action creators for you.
 
 **Senior note.** Reducers must still be pure: no fetch, no `Date.now()`, no side effects. The mutation is only syntactic sugar (Immer).
 
@@ -1003,7 +1003,7 @@ Per Next's docs this applies one level deep and React will not patch mismatched 
 
 ```tsx
 // ✅ Server importing Client
-// app/page.tsx (server)
+// app/page.jsx (server)
 import AddToCartButton from '@/components/AddToCartButton' // has 'use client'
 
 // ✅ Server content passed as children into a Client wrapper
@@ -1014,7 +1014,7 @@ import AddToCartButton from '@/components/AddToCartButton' // has 'use client'
 import { getProducts } from '@/lib/server-only-data' // not allowed
 ```
 
-**In this repo.** `next-shop/components/ProductCard.tsx` is server; `AddToCartButton.tsx` and `CartProvider.tsx` are client.
+**In this repo.** `next-shop/components/ProductCard.jsx` is server; `AddToCartButton.jsx` and `CartProvider.jsx` are client.
 
 ---
 
@@ -1023,7 +1023,7 @@ import { getProducts } from '@/lib/server-only-data' // not allowed
 **Answer.** Async functions marked `'use server'` callable directly from forms or client components. They run on the server, so validation and writes live with your server code.
 
 ```ts
-// app/items/actions.ts
+// app/items/actions.js
 'use server'
 import { revalidatePath } from 'next/cache'
 
@@ -1036,7 +1036,7 @@ export async function addItem(formData: FormData) {
 ```
 
 ```tsx
-// app/items/page.tsx (Server Component)
+// app/items/page.jsx (Server Component)
 <form action={addItem}>
   <input name="name" />
   <button type="submit">Add</button>
@@ -1105,24 +1105,24 @@ async function submit(item) {
 
 ---
 
-### Q34. What do `layout.tsx`, `page.tsx`, `loading.tsx` and `error.tsx` do?
+### Q34. What do `layout.jsx`, `page.jsx`, `loading.jsx` and `error.jsx` do?
 
 **Answer.**
 
 ```
 app/
-├── layout.tsx                 shared shell for all routes (does NOT re-render on navigation)
-├── page.tsx                   the / route
-├── loading.tsx                Suspense fallback while the segment loads
-├── error.tsx                  error boundary (must be 'use client', receives reset)
+├── layout.jsx                 shared shell for all routes (does NOT re-render on navigation)
+├── page.jsx                   the / route
+├── loading.jsx                Suspense fallback while the segment loads
+├── error.jsx                  error boundary (must be 'use client', receives reset)
 ├── cart/
-│   └── page.tsx               /cart
+│   └── page.jsx               /cart
 └── products/
-    └── [id]/page.tsx          /products/:id
+    └── [id]/page.jsx          /products/:id
 ```
 
 ```tsx
-// app/error.tsx
+// app/error.jsx
 'use client'
 export default function Error({ error, reset }: {
   error: Error & { digest?: string }
@@ -1145,7 +1145,7 @@ export default function Error({ error, reset }: {
 **Answer.**
 
 ```tsx
-// app/products/[id]/page.tsx
+// app/products/[id]/page.jsx
 type Props = { params: Promise<{ id: string }> }
 
 export function generateStaticParams() {
@@ -1209,7 +1209,7 @@ Same UI, no client state, no effect, no loading flash — HTML arrives with cont
 
 ```ts
 // Route Handler — real HTTP endpoint
-// app/api/checkout/route.ts
+// app/api/checkout/route.js
 export async function POST(request: Request) {
   const body = await request.json()
   if (!body.name || !body.lines?.length) {
@@ -1241,13 +1241,13 @@ export async function toggleItem(id: string) {
 **Answer.**
 
 ```ts
-// app/layout.tsx — shared defaults
+// app/layout.jsx — shared defaults
 export const metadata: Metadata = {
   title: { default: 'Northstar Supply', template: '%s | Northstar Supply' },
   description: 'A tiny shop built to study Next.js.',
 }
 
-// app/products/[id]/page.tsx — dynamic
+// app/products/[id]/page.jsx — dynamic
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const product = await getProduct(id)
@@ -1274,6 +1274,8 @@ No manual `<title>` tag and no `document.title` effect.
 ---
 
 ## 6. TypeScript
+
+> **Note:** all three projects in this repo are now plain **JavaScript + JSX**. This section is kept as interview reference — its code samples deliberately use TypeScript syntax, but the ideas (typed props, `unknown` at API boundaries, inferred store types) are worth knowing even in a JS codebase.
 
 ### Q40. What does TypeScript buy you in a React app?
 
@@ -1378,7 +1380,7 @@ incrementBy: (state, action: PayloadAction<number>) => {
 }
 ```
 
-**In this repo.** `redux-shop/src/store/{index,hooks,selectors}.ts` put all of this together: inferred `RootState`/`AppDispatch`, typed hooks, and memoized selectors for `items`, `count` and `subtotal`.
+**In this repo.** `redux-shop/src/store/{index,hooks,selectors}.js` put all of this together: inferred `RootState`/`AppDispatch`, typed hooks, and memoized selectors for `items`, `count` and `subtotal`.
 
 ---
 
@@ -1424,10 +1426,10 @@ console.log('CartView render', renders.current)
 
 ```
 src/features/cart/
-├── components/CartDrawer.tsx
-├── hooks/useCartTotals.ts
-├── types.ts
-└── api/checkout.ts
+├── components/CartDrawer.jsx
+├── hooks/useCartTotals.js
+├── types.js
+└── api/checkout.js
 ```
 
 Shared, genuinely reusable UI goes in `src/components/`. Keep data access out of presentational components, and give each feature one entry point. Both shops are deliberately small versions of this structure.
@@ -1482,11 +1484,11 @@ Let's trace `Add to cart` in `vite-shop`.
 **Code:**
 
 ```tsx
-// ProductCard.tsx
+// ProductCard.jsx
 const { add } = useCart()
 <button onClick={() => add(product.id)}>Add to cart</button>
 
-// CartContext.tsx
+// CartContext.jsx
 add: (id) => dispatch({ type: 'add', id }),
 ```
 
@@ -1543,7 +1545,7 @@ Notice the dependency is `items` — not `total`, not a boolean flag.
 Start with a client-only card in `vite-shop`:
 
 ```tsx
-// vite-shop/src/components/ProductCard.tsx — everything is client
+// vite-shop/src/components/ProductCard.jsx — everything is client
 export function ProductCard({ product }: { product: Product }) {
   const { add } = useCart() // hook → must be client
   return <article>...</article>
@@ -1553,7 +1555,7 @@ export function ProductCard({ product }: { product: Product }) {
 Now split it in `next-shop`:
 
 ```tsx
-// next-shop/components/ProductCard.tsx — SERVER, no 'use client'
+// next-shop/components/ProductCard.jsx — SERVER, no 'use client'
 import Link from 'next/link'
 import { AddToCartButton } from './AddToCartButton'
 
@@ -1569,7 +1571,7 @@ export function ProductCard({ product }: { product: Product }) {
 ```
 
 ```tsx
-// next-shop/components/AddToCartButton.tsx — CLIENT island
+// next-shop/components/AddToCartButton.jsx — CLIENT island
 'use client'
 import { useCart } from './CartProvider'
 
@@ -1598,13 +1600,13 @@ A tree hydrated but some attributes of the server rendered HTML didn't match...
 
 **Steps taken:**
 
-1. Confirm the attributes are not in our JSX — `app/layout.tsx` only sets `lang="en"`.
+1. Confirm the attributes are not in our JSX — `app/layout.jsx` only sets `lang="en"`.
 2. Check Next's docs: browser extensions are a listed cause.
 3. Confirm by disabling Dark Reader for `localhost` — the warning disappears.
 4. Make the project robust for other users with extensions:
 
 ```tsx
-// app/layout.tsx
+// app/layout.jsx
 <html lang="en" suppressHydrationWarning>
 ```
 
@@ -1619,7 +1621,7 @@ Both Vite apps have identical UI. Only the state layer differs. Open the three f
 **Vite shop — Context + `useReducer`:**
 
 ```tsx
-// context/CartContext.tsx
+// context/CartContext.jsx
 function reducer(state, action) { /* hand-written switch */ }
 const CartContext = createContext<CartValue | null>(null)
 
@@ -1636,7 +1638,7 @@ add(product.id)
 **Redux shop — slice + typed hooks:**
 
 ```ts
-// store/cartSlice.ts
+// store/cartSlice.js
 const cartSlice = createSlice({
   name: 'cart',
   initialState: { lines: [] },
@@ -1703,7 +1705,7 @@ dispatch(add(product.id))
 | Form mutation in your UI | Server Action | hand-written API call |
 | External HTTP API | Route Handler | Server Action |
 | SEO / title | `metadata` | `document.title` effect |
-| Loading / error UI in Next | `loading.tsx` / `error.tsx` | hand-written flags |
+| Loading / error UI in Next | `loading.jsx` / `error.jsx` | hand-written flags |
 
 ---
 
@@ -1733,7 +1735,7 @@ Do these in `vite-shop` first, then repeat the feature in `next-shop`, and final
 5. **Move a component to the server.** In `next-shop`, change `ProductCard` to fetch nothing and remove any hook from it, leaving only `AddToCartButton` as client. Run `npm run build` and check the First Load JS number drops.
 6. **Force a hydration error.** Put `{Math.random()}` in a Next page and read the diff. Then move the random value into `useEffect` and watch the warning disappear.
 7. **Compare Context with Redux.** Add the same `sort by price` filter to `redux-shop`, dispatching a `setSort` action. Notice that the filter is global UI state — a good use of Redux — while a single modal's open/closed flag is not.
-8. **See Immer in action.** In `redux-shop/src/store/cartSlice.ts`, add `console.log(state)` inside `add()`. You will see a draft object that looks mutable but produces an immutable next state.
+8. **See Immer in action.** In `redux-shop/src/store/cartSlice.js`, add `console.log(state)` inside `add()`. You will see a draft object that looks mutable but produces an immutable next state.
 
 ---
 
